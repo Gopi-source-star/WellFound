@@ -1,0 +1,114 @@
+using System;
+using System.Collections.Generic;
+
+public class Program
+{
+    // Define item categories
+    private static readonly List<string> ItemsToExempt = new List<string> { "book", "chocolate", "headache", "pill", "food", "medical" };
+
+    public static void Main()
+    {
+        // Example inputs
+        var basketOfitems = new List<Item>
+        {
+            new Item("book", 12.49m, false),
+            new Item("music CD", 14.99m, false),
+            new Item("chocolate bar", 0.85m, false)
+        };
+
+        var basketOfImportedItems = new List<Item>
+        {
+            new Item("imported box of chocolates", 10.00m, true),
+            new Item("imported bottle of perfume", 47.50m, true)
+        };
+
+        var basketOfmixedItems = new List<Item>
+        {
+            new Item("imported bottle of perfume", 27.99m, true),
+            new Item("bottle of perfume", 18.99m, false),
+            new Item("packet of headache pills", 9.75m, false),
+            new Item("imported box of chocolates", 11.25m, true)
+        };
+
+        // Print the output for each basket
+        PrintReceipt(basketOfitems);
+        PrintReceipt(basketOfImportedItems);
+        PrintReceipt(basketOfmixedItems);
+    }
+
+    // Method to print receipt details
+    private static void PrintReceipt(List<Item> basket)
+    {
+        decimal totalSalesTax = 0m;
+        decimal totalCost = 0m;
+
+        // Loop through all items in the basket
+        foreach (var item in basket)
+        {
+            decimal salesTax = CalculateSalesTax(item);
+            decimal itemPriceWithTax = item.Price + salesTax;
+            totalSalesTax += salesTax;
+            totalCost += itemPriceWithTax;
+
+            // Print each item and its price with tax
+            Console.WriteLine($"{item.Name}: {itemPriceWithTax:F2}");
+        }
+
+        // Print the sales tax and total amount
+        Console.WriteLine($"Sales Taxes: {totalSalesTax:F2}");
+        Console.WriteLine($"Total: {totalCost:F2}\n");
+    }
+
+    // Method to calculate the sales tax for an item
+    private static decimal CalculateSalesTax(Item item)
+    {
+        decimal salesTax = 0m;
+
+        // Check if the item is exempt
+        if (!IsExempt(item.Name))
+        {
+            // Basic sales tax of 10%
+            salesTax += item.Price * 0.10m;
+
+            // If the item is imported, apply import duty of 5%
+            if (item.IsImported)
+            {
+                salesTax += item.Price * 0.05m;
+            }
+        }
+
+        // Round up the sales tax to the nearest 0.05
+        salesTax = Math.Ceiling(salesTax * 20) / 20;
+
+        return salesTax;
+    }
+
+    // Method to check if an item is exempt from sales tax
+    private static bool IsExempt(string itemName)
+    {
+        // Loop through exempt items and check if the name contains any of the keywords
+        foreach (var exemptItem in ItemsToExempt)
+        {
+            if (itemName.Contains(exemptItem, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+}
+
+// Item class to store details of each product
+public class Item
+{
+    public string Name { get; set; }
+    public decimal Price { get; set; }
+    public bool IsImported { get; set; }
+
+    public Item(string name, decimal price, bool isImported)
+    {
+        Name = name;
+        Price = price;
+        IsImported = isImported;
+    }
+}
